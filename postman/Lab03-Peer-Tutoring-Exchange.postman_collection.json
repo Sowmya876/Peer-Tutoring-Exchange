@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Peer Tutoring Exchange - Lab 03",
+    "description": "Lab 03 validation, CRUD, search, pagination, duplicate email, and missing-resource examples. Set baseUrl to the running application URL. Run Create profile and Create listing first; their IDs are saved automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "createdEmail", "value": "alex@example.test" },
+    { "key": "ownerId", "value": "1" },
+    { "key": "offerId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Tutor profiles",
+      "item": [
+        {
+          "name": "Create profile (201)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex-{{$guid}}@example.test\",\n  \"bio\": \"Patient tutor for Java and programming.\",\n  \"tags\": [\"java\", \"programming\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles" },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('profileId', pm.response.json().id); pm.collectionVariables.set('ownerId', pm.response.json().id); pm.collectionVariables.set('createdEmail', pm.response.json().email); }", "pm.test('profile created', function () { pm.response.to.have.status(201); });"] } }]
+        },
+        { "name": "List profiles (paged)", "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=0&size=10" } },
+        { "name": "Get profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/{{profileId}}" } },
+        { "name": "Search profiles by tag", "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=java&page=0&size=10" } },
+        { "name": "Replace profile (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"{{createdEmail}}\",\n  \"bio\": \"Updated profile with Java tutoring experience.\",\n  \"tags\": [\"java\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles/{{profileId}}" } },
+        { "name": "Patch profile (empty no-op)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles/{{profileId}}" } },
+        { "name": "Patch profile clear tags", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"tags\": []}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles/{{profileId}}" } },
+        { "name": "Invalid profile (400 example)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"x\",\"email\":\"bad-email\",\"bio\":\"tiny\",\"tags\":[\" \"]}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles" }, "description": "Expected 400 with field errors." },
+        { "name": "Duplicate profile email (409 example)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Second Tutor\",\"email\":\"{{createdEmail}}\",\"bio\":\"A different profile biography.\",\"tags\":[]}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles" }, "description": "Run after creating the first profile. Expected 409." },
+        { "name": "Missing profile (404 example)", "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/999999" }, "description": "Expected 404 ErrorResponse." }
+      ]
+    },
+    {
+      "name": "Tutoring offers",
+      "item": [
+        {
+          "name": "Create listing (201)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Java fundamentals\",\n  \"topic\": \"Variables, methods, and classes\",\n  \"learnerLevel\": \"Beginner level\",\n  \"tags\": [\"java\", \"programming\"],\n  \"ownerId\": {{ownerId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/listings" },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('offerId', pm.response.json().id);", "pm.test('listing created', function () { pm.response.to.have.status(201); });"] } }]
+        },
+        { "name": "List listings (paged)", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings?page=0&size=10" } },
+        { "name": "Get listing", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/{{offerId}}" } },
+        { "name": "Search listings by tag", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/search?tag=java&page=0&size=10" } },
+        { "name": "List by owner", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/{{ownerId}}?page=0&size=10" } },
+        { "name": "Replace listing (PUT)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Java fundamentals updated\",\n  \"topic\": \"Methods and classes\",\n  \"learnerLevel\": \"Beginner level\",\n  \"tags\": [\"java\"],\n  \"ownerId\": {{ownerId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/listings/{{offerId}}" } },
+        { "name": "Patch listing", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"learnerLevel\":\"Intermediate learner\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/listings/{{offerId}}" } },
+        { "name": "Invalid listing (400 example)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"x\",\"topic\":\"tiny\",\"learnerLevel\":\"small\",\"tags\":[\"\"],\"ownerId\":0}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/listings" }, "description": "Expected 400 with field errors." },
+        { "name": "Missing owner (404 example)", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/999999" }, "description": "A valid positive owner ID that does not exist returns 404." },
+        { "name": "Out-of-range page", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings?page=999&size=2" }, "description": "Expected 200, empty content, and totals for matching records." }
+      ]
+    },
+    {
+      "name": "Request error examples",
+      "item": [
+        { "name": "Malformed JSON (400 example)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{broken", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/profiles" } },
+        { "name": "Wrong page type (400 example)", "request": { "method": "GET", "url": "{{baseUrl}}/api/listings?page=abc" } },
+        { "name": "Invalid size range (400 example)", "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?size=101" } }
+      ]
+    }
+  ]
+}

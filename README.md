@@ -69,6 +69,75 @@ Main endpoints:
 | `GET` | `/api/notifications` | List the signed-in user's notifications |
 | `PATCH` | `/api/notifications/{id}/read` | Mark the signed-in user's notification read |
 
+## Lab 03 profile and tutoring listing API
+
+Lab 03 adds a second, simple REST API package at `edu.sst.peertutoringexchange`. It runs in the same Spring Boot application and uses the same H2 database. The existing Lab 02 app, routes, and services remain in `com.example.peertutoring`.
+
+### Database setup
+
+No new database is needed. The API uses the configured H2 database. Hibernate creates the Lab 03 tables with the existing `spring.jpa.hibernate.ddl-auto=update` setting. A tutoring offer's `ownerId` must be the ID of a profile created with `POST /api/profiles`.
+
+### Request examples
+
+Create a profile:
+
+```json
+{
+  "name": "Alex Morgan",
+  "email": "alex@example.test",
+  "bio": "Patient tutor for Java and programming.",
+  "tags": ["java", "programming"]
+}
+```
+
+Create a tutoring offer using the profile ID returned above:
+
+```json
+{
+  "title": "Java fundamentals",
+  "topic": "Variables, methods, and classes",
+  "learnerLevel": "Beginner level",
+  "tags": ["java", "programming"],
+  "ownerId": 1
+}
+```
+
+Tags can be an empty array when creating or replacing a record. In a PATCH request, send only the fields to change. An empty object is a successful no-op, and `"tags": []` clears tags. Required fields supplied as `null` are rejected.
+
+### Lab 03 endpoints
+
+| Method | Path | Result |
+|---|---|---|
+| `POST` | `/api/profiles` | Create a profile |
+| `GET` | `/api/profiles?page=0&size=10` | List profiles in pages |
+| `GET` | `/api/profiles/{id}` | Read one profile |
+| `PUT` | `/api/profiles/{id}` | Replace a profile |
+| `PATCH` | `/api/profiles/{id}` | Update supplied profile fields |
+| `GET` | `/api/profiles/search?tag=java&page=0&size=10` | Search profiles by a tag |
+| `POST` | `/api/listings` | Create a tutoring offer |
+| `GET` | `/api/listings?page=0&size=10` | List offers in pages |
+| `GET` | `/api/listings/{id}` | Read one offer |
+| `PUT` | `/api/listings/{id}` | Replace an offer |
+| `PATCH` | `/api/listings/{id}` | Update supplied offer fields |
+| `GET` | `/api/listings/search?tag=java&page=0&size=10` | Search offers by a tag |
+| `GET` | `/api/listings/by-owner/{ownerId}?page=0&size=10` | List offers for a profile |
+
+Collection pages sort by generated ID ascending. Page numbers start at 0. The default page size is 10, and accepted sizes are 1 through 100. A page with no results returns HTTP 200 with an empty `content` list. Page responses contain `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, and `last`.
+
+Profile names and offer titles must have 2 to 100 nonblank characters after trimming. Emails must be valid and no longer than 254 characters. Bios, topics, and learner levels must have 5 to 1000 nonblank characters. Each tag must have 1 to 40 nonblank characters, and a record can have at most 10 tags.
+
+Lab 03 endpoints are available without a login so they can be exercised directly in Postman. The existing Lab 02 protected routes keep their original sign-in and CSRF behavior.
+
+### Import and run the Postman collection
+
+1. Start the app with `.\mvnw.cmd spring-boot:run`.
+2. In Postman, choose **Import** and select `postman/Lab03-Peer-Tutoring-Exchange.postman_collection.json`.
+3. Run **Create profile** first. The collection stores its returned ID in `profileId` and `ownerId`.
+4. Run **Create listing** next. The collection stores its returned ID in `offerId`.
+5. Run the list, get, search, update, and error examples. Requests named with 400, 404, or 409 are expected to demonstrate those error responses.
+
+Validation and malformed request errors use an `ErrorResponse` with `status`, `message`, `path`, and an `errors` object. Unexpected server errors return a safe 500 message and are logged by the application.
+
 ## Tests
 
 ```powershell
@@ -76,6 +145,8 @@ Main endpoints:
 ```
 
 Tests use a separate in-memory H2 database and cover overlap prevention, exclusive booking, slot release on cancellation, notifications, and tutor ownership.
+
+Lab 03 integration tests cover profile and listing writes, validation, PATCH behavior, duplicate email, missing owner/profile, search, paging, sorting, malformed JSON and parameter errors, HTTP 405/415 handling, and the safe 500 response.
 
 ## Screenshots
 

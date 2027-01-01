@@ -36,12 +36,14 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/profiles/**", "/api/listings/**")
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/", "/index.html", "/assets/**", "/css/**", "/js/**",
                                 "/api/auth/register", "/api/csrf", "/api/tutors", "/api/tutors/**",
+                                "/api/profiles/**", "/api/listings/**",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**")
                         .permitAll()
                         .anyRequest().authenticated())
