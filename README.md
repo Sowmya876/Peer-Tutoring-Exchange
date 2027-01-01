@@ -166,4 +166,3 @@ Add your own screenshots here after running the application:
 - `src/main/java/.../config` — security and demo data
 - `src/main/resources/static` — browser interface
 - `src/test/java` — business-rule tests
-- `VIVA_PREPARATION` — beginner-oriented project and viva guides
